@@ -1,0 +1,68 @@
+{
+  "name": "eslint-plugin-frontend-ai-guard",
+  "version": "1.0.0",
+  "description": "Production-readiness ESLint rules for AI-assisted frontend development",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://github.com/mohitk58/eslint-plugin-frontend-ai-guard#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mohitk58/eslint-plugin-frontend-ai-guard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mohitk58/eslint-plugin-frontend-ai-guard/issues"
+  },
+  "author": "Mohit Kumar",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "eslint": ">=9"
+  },
+  "keywords": [
+    "eslint",
+    "eslint-plugin",
+    "react",
+    "typescript",
+    "frontend",
+    "ai",
+    "code-quality",
+    "developer-tools"
+  ],
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.1",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
