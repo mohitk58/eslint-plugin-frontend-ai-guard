@@ -151,4 +151,81 @@ describe("frontend-ai-guard plugin integration", () => {
 
     expect(messages).toHaveLength(0);
   });
+
+  it("should detect missing list keys through plugin registration", () => {
+    const messages = linter.verify(
+      "items.map((item) => <li>{item.name}</li>);",
+      [
+        {
+          plugins: {
+            "frontend-ai-guard": plugin,
+          },
+          languageOptions: {
+            parserOptions: {
+              ecmaFeatures: {
+                jsx: true,
+              },
+            },
+          },
+          rules: {
+            "frontend-ai-guard/require-stable-list-keys": "error",
+          },
+        },
+      ],
+    );
+
+    expect(messages).toHaveLength(1);
+    expect(messages[0].messageId).toBe("missingKey");
+  });
+
+  it("should detect array index as list key through plugin registration", () => {
+    const messages = linter.verify(
+      "items.map((item, index) => <li key={index}>{item.name}</li>);",
+      [
+        {
+          plugins: {
+            "frontend-ai-guard": plugin,
+          },
+          languageOptions: {
+            parserOptions: {
+              ecmaFeatures: {
+                jsx: true,
+              },
+            },
+          },
+          rules: {
+            "frontend-ai-guard/require-stable-list-keys": "error",
+          },
+        },
+      ],
+    );
+
+    expect(messages).toHaveLength(1);
+    expect(messages[0].messageId).toBe("unstableKey");
+  });
+
+  it("should allow stable list keys through plugin registration", () => {
+    const messages = linter.verify(
+      "items.map((item) => <li key={item.id}>{item.name}</li>);",
+      [
+        {
+          plugins: {
+            "frontend-ai-guard": plugin,
+          },
+          languageOptions: {
+            parserOptions: {
+              ecmaFeatures: {
+                jsx: true,
+              },
+            },
+          },
+          rules: {
+            "frontend-ai-guard/require-stable-list-keys": "error",
+          },
+        },
+      ],
+    );
+
+    expect(messages).toHaveLength(0);
+  });
 });

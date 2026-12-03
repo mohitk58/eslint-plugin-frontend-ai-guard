@@ -21,6 +21,7 @@ AI coding tools can generate frontend code quickly, but generated code may intro
 - Detect accidental `console.log()` statements.
 - Detect accidental `debugger` statements.
 - Detect unsafe links using `target="_blank"`.
+- Require stable keys for JSX returned from `.map()` callbacks and flag keys that use the callback index.
 
 ## Installation
 
@@ -49,6 +50,7 @@ export default [
       "frontend-ai-guard/no-console-log": "error",
       "frontend-ai-guard/no-debugger": "error",
       "frontend-ai-guard/no-unsafe-target-blank": "error",
+      "frontend-ai-guard/require-stable-list-keys": "error",
     },
   },
 ];
@@ -83,12 +85,13 @@ export default [
 
 ## Available Rules
 
-| Rule                     | Description                                                  | Recommended |
-| ------------------------ | ------------------------------------------------------------ | ----------- |
-| `no-hardcoded-api-url`   | Detects hardcoded API URLs in frontend code.                 | Yes         |
-| `no-console-log`         | Disallows `console.log()` statements.                        | Yes         |
-| `no-debugger`            | Disallows `debugger` statements.                             | Yes         |
-| `no-unsafe-target-blank` | Requires safe `rel` attributes on links opened in a new tab. | Yes         |
+| Rule                       | Description                                                  | Recommended |
+| -------------------------- | ------------------------------------------------------------ | ----------- |
+| `no-hardcoded-api-url`     | Detects hardcoded API URLs in frontend code.                 | Yes         |
+| `no-console-log`           | Disallows `console.log()` statements.                        | Yes         |
+| `no-debugger`              | Disallows `debugger` statements.                             | Yes         |
+| `no-unsafe-target-blank`   | Requires safe `rel` attributes on links opened in a new tab. | Yes         |
+| `require-stable-list-keys` | Requires stable keys for elements rendered by array maps.    | Yes         |
 
 ## Rule Documentation
 
@@ -123,6 +126,8 @@ Ordinary website URLs are not reported by the current hostname-based detection:
 ```js
 const documentation = "https://react.dev";
 ```
+
+**Detection limitation:** The current detection focuses on hostnames beginning with `api`, `backend`, or `graphql`. It does not identify every possible API endpoint. For example, `https://example.com/v1/users` is not currently detected.
 
 ### no-console-log
 
@@ -198,7 +203,34 @@ This rule accepts either `noopener` or `noreferrer`.
 
 **Detection limitation:** This rule currently checks static `target="_blank"` values on standard JSX anchor elements (`<a>`). Dynamic target values such as `target={linkTarget}` are not currently detected.
 
-**Detection limitation:** The current detection focuses on hostnames beginning with `api`, `backend`, or `graphql`. It does not identify every possible API endpoint. For example, `https://example.com/v1/users` is not currently detected.
+### require-stable-list-keys
+
+Requires JSX elements returned from `.map()` callbacks to have a `key` prop. It also reports keys that use the callback's index parameter, since indexes can lead to incorrect component state when a list changes.
+
+**Incorrect:**
+
+```jsx
+items.map((item, index) => <li key={index}>{item.name}</li>);
+
+items.map((item) => <li>{item.name}</li>);
+```
+
+**Correct:**
+
+```jsx
+items.map((item) => <li key={item.id}>{item.name}</li>);
+```
+
+The rule checks JSX returned directly, through conditional expressions, or from nested return statements. It flags unkeyed fragments (`<>...</>`). Use a keyed `React.Fragment` when a list item needs to return multiple elements:
+
+```jsx
+items.map((item) => (
+  <React.Fragment key={item.id}>
+    <dt>{item.term}</dt>
+    <dd>{item.definition}</dd>
+  </React.Fragment>
+));
+```
 
 ## Why use this plugin?
 
